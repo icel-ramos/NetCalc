@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetCalc Pro — IPv4, Host VLSM & IPv6 Subnet Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://googleapis.com" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Left Navigation Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+          <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+          <line x1="6" y1="6" x2="6.01" y2="6"></line>
+          <line x1="6" y1="18" x2="6.01" y2="18"></line>
+        </svg>
+      </div>
+      <div>
+        <h2>NetCalc<span>Pro</span></h2>
+        <p>Network Engineering Suite</p>
+      </div>
+    </div>
+
+    <div class="sidebar-section-label">MODULES</div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-tab="ipv4-tab">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+          <line x1="8" y1="9" x2="16" y2="9"></line>
+          <line x1="8" y1="13" x2="10" y2="13"></line>
+          <line x1="14" y1="13" x2="16" y2="13"></line>
+          <line x1="8" y1="17" x2="10" y2="17"></line>
+          <line x1="14" y1="17" x2="16" y2="17"></line>
+        </svg>
+        <span>IPv4 & Host Calculator</span>
+      </button>
+
+      <button class="nav-item" data-tab="ipv6-tab">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span>IPv6 Subnet Calculator</span>
+      </button>
+
+      <button class="nav-item" data-tab="reference-tab">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <span>CIDR Reference Table</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="pt-badge-box">
+        <span class="dot-live"></span>
+        <div>
+          <strong>Packet Tracer Ready</strong>
+          <small>VLSM &amp; CIDR Verified</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main-wrapper">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <h1 id="pageTitle">IPv4 &amp; Host Subnet Calculator</h1>
+      </div>
+
+      <div class="topbar-right">
+        <span class="status-pill online">
+          <span class="pulse-dot"></span> Engine Active
+        </span>
+        <div class="avatar-circle" title="Networking Major Project">NC</div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="content">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: IPv4 & HOST COUNT (VLSM) CALCULATOR                -->
+      <!-- ========================================================= -->
+      <section id="ipv4-tab" class="tab-panel active">
+
+        <!-- Royal Blue Hero Input Banner -->
+        <div class="hero-card">
+          <div class="hero-header">
+            <div>
+              <h2>Subnet &amp; Host Capacity Planner</h2>
+              <p>Enter a network IP and either your <strong>required host count (e.g., 50 hosts)</strong> or a CIDR prefix.</p>
+            </div>
+            <div class="mode-switcher">
+              <button type="button" class="mode-btn active" id="modeHostsBtn">By Needed Hosts</button>
+              <button type="button" class="mode-btn" id="modeCidrBtn">By CIDR Prefix</button>
+            </div>
+          </div>
+
+          <form id="ipv4Form" class="calc-form">
+            <div class="form-group">
+              <label for="ipInput">IPv4 Address</label>
+              <input type="text" id="ipInput" value="192.168.1.0" placeholder="e.g. 192.168.1.0" required />
+            </div>
+
+            <!-- Host Count Input (Shown by default) -->
+            <div class="form-group" id="hostsInputGroup">
+              <label for="hostsInput">Required Usable Hosts</label>
+              <input type="number" id="hostsInput" value="50" min="1" max="16777214" placeholder="e.g. 50" />
+            </div>
+
+            <!-- CIDR Dropdown (Hidden by default) -->
+            <div class="form-group hidden" id="cidrInputGroup">
+              <label for="cidrSelect">Subnet Mask / CIDR</label>
+              <select id="cidrSelect"></select>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                Calculate Subnet
+              </button>
+              <button type="button" class="btn-secondary" id="resetIpv4Btn">Reset</button>
+            </div>
+          </form>
+          <div id="ipErrorMsg" class="error-banner hidden">Please enter a valid IPv4 address (e.g., 192.168.1.0).</div>
+        </div>
+
+        <!-- 2x2 KPI Summary Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card accent-blue">
+            <div class="kpi-top">
+              <span class="kpi-label">USABLE HOST CAPACITY</span>
+              <span class="kpi-badge badge-blue" id="kpiHostBadge">Fits 50 Hosts</span>
+            </div>
+            <div class="kpi-value" id="kpiUsableHosts">62 Hosts</div>
+            <div class="kpi-sub" id="kpiTotalHosts">Total block size: 64 addresses (2 reserved)</div>
+          </div>
+
+          <div class="kpi-card accent-indigo">
+            <div class="kpi-top">
+              <span class="kpi-label">SUBNET MASK &amp; CIDR</span>
+              <span class="kpi-badge badge-indigo" id="kpiCidrBadge">/26</span>
+            </div>
+            <div class="kpi-value mono" id="kpiSubnetMask">255.255.255.192</div>
+            <div class="kpi-sub" id="kpiWildcard">Wildcard Mask: 0.0.0.63</div>
+          </div>
+
+          <div class="kpi-card accent-emerald">
+            <div class="kpi-top">
+              <span class="kpi-label">NETWORK &amp; BROADCAST</span>
+              <span class="kpi-badge badge-green" id="kpiClassBadge">Class C • Private</span>
+            </div>
+            <div class="kpi-value mono" id="kpiNetworkAddr">192.168.1.0</div>
+            <div class="kpi-sub mono" id="kpiBroadcastAddr">Broadcast: 192.168.1.63</div>
+          </div>
+
+          <div class="kpi-card accent-amber">
+            <div class="kpi-top">
+              <span class="kpi-label">USABLE HOST IP RANGE</span>
+              <span class="kpi-badge badge-amber">Assignable IPs</span>
+            </div>
+            <div class="kpi-value mono range-text" id="kpiHostRange">192.168.1.1 - 192.168.1.62</div>
+            <div class="kpi-sub" id="kpiTargetHostNote">50th Host IP: 192.168.1.50</div>
+          </div>
+        </div>
+
+        <!-- Full Calculator.net Style Technical Specifications Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Complete IPv4 Technical Breakdown</h3>
+              <p>Detailed addressing parameters, binary masks, and hexadecimal identifiers</p>
+            </div>
+            <button type="button" class="btn-outline-sm" id="copyAllSpecsBtn">Copy Summary</button>
+          </div>
+
+          <div class="specs-grid">
+            <div class="spec-row"><span>IP Address:</span><strong class="mono" id="specIp">192.168.1.0</strong></div>
+            <div class="spec-row"><span>Network Address:</span><strong class="mono text-blue" id="specNetwork">192.168.1.0</strong></div>
+            <div class="spec-row"><span>Usable Host IP Range:</span><strong class="mono text-green" id="specRange">192.168.1.1 - 192.168.1.62</strong></div>
+            <div class="spec-row"><span>Broadcast Address:</span><strong class="mono text-amber" id="specBroadcast">192.168.1.63</strong></div>
+            <div class="spec-row"><span>Total Number of Hosts:</span><strong id="specTotalHosts">64</strong></div>
+            <div class="spec-row"><span>Number of Usable Hosts:</span><strong id="specUsableHosts">62</strong></div>
+            <div class="spec-row"><span>Subnet Mask:</span><strong class="mono" id="specMask">255.255.255.192</strong></div>
+            <div class="spec-row"><span>Wildcard Mask:</span><strong class="mono" id="specWildcard">0.0.0.63</strong></div>
+            <div class="spec-row"><span>Binary Subnet Mask:</span><strong class="mono small-mono" id="specBinaryMask">11111111.11111111.11111111.11000000</strong></div>
+                        <div class="spec-row"><span>IP Class / Type:</span><strong id="specClassType">Class C / Private</strong></div>
+            <div class="spec-row"><span>CIDR Notation:</span><strong class="mono" id="specCidr">/26</strong></div>
+            <div class="spec-row"><span>Short Notation:</span><strong class="mono" id="specShort">192.168.1.0 /26</strong></div>
+            <div class="spec-row"><span>Binary ID:</span><strong class="mono small-mono" id="specBinaryId">11000000101010000000000100000000</strong></div>
+            <div class="spec-row"><span>Integer ID:</span><strong class="mono" id="specIntegerId">3232235776</strong></div>
+            <div class="spec-row"><span>Hex ID:</span><strong class="mono" id="specHexId">0xc0a80100</strong></div>
+            <div class="spec-row"><span>in-addr.arpa:</span><strong class="mono" id="specArpa">0.1.168.192.in-addr.arpa</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 id="subnetsTableTitle">All Possible /26 Subnets for 192.168.1.*</h3>
+              <p>Showing neighboring subnet blocks generated by this mask</p>
+            </div>
+            <input type="text" id="subnetSearchInput" class="table-search" placeholder="Filter subnet IP..." />
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Network Address</th>
+                  <th>Usable Host Range</th>
+                  <th>Broadcast Address</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="subnetsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pt-terminal-card">
+          <div class="pt-terminal-header">
+            <div class="pt-dots">
+              <span></span><span></span><span></span>
+              <strong>Cisco Packet Tracer — Live Defense Verification Guide</strong>
+            </div>
+            <button type="button" class="btn-copy-pt" id="copyPtBtn">Copy Ping Test</button>
+          </div>
+          <div class="pt-terminal-body" id="ptGuideContent"></div>
+        </div>
+
+      </section>
+
+      <section id="ipv6-tab" class="tab-panel">
+        <div class="hero-card">
+          <div class="hero-header">
+            <div>
+              <h2>IPv6 Network &amp; Prefix Calculator</h2>
+              <p>Compute expanded IPv6 addresses, network prefixes, and total interface counts.</p>
+            </div>
+          </div>
+
+          <form id="ipv6Form" class="calc-form">
+            <div class="form-group">
+              <label for="ipv6Input">IPv6 Address</label>
+              <input type="text" id="ipv6Input" value="2001:db8:85a3::8a2e:370:7334" placeholder="e.g. 2001:db8:85a3::8a2e:370:7334" required />
+            </div>
+
+            <div class="form-group">
+              <label for="ipv6PrefixSelect">Prefix Length</label>
+              <select id="ipv6PrefixSelect"></select>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Calculate IPv6</button>
+            </div>
+          </form>
+          <div id="ipv6ErrorMsg" class="error-banner hidden">Please enter a valid IPv6 address.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>IPv6 Subnet Breakdown</h3>
+              <p>Full 128-bit address expansion and routing prefix details</p>
+            </div>
+          </div>
+
+          <div class="specs-grid">
+            <div class="spec-row"><span>Input IPv6 Address:</span><strong class="mono" id="v6InputDisplay">2001:db8:85a3::8a2e:370:7334</strong></div>
+            <div class="spec-row"><span>Expanded Address:</span><strong class="mono small-mono" id="v6Expanded">2001:0db8:85a3:0000:0000:8a2e:0370:7334</strong></div>
+            <div class="spec-row"><span>Network Prefix:</span><strong class="mono text-blue" id="v6Network">2001:0db8:85a3:0000::/64</strong></div>
+            <div class="spec-row"><span>Prefix Length:</span><strong class="mono" id="v6PrefixDisplay">/64</strong></div>
+            <div class="spec-row"><span>Address Range Start:</span><strong class="mono small-mono" id="v6Start">2001:0db8:85a3:0000:0000:0000:0000:0000</strong></div>
+            <div class="spec-row"><span>Address Range End:</span><strong class="mono small-mono" id="v6End">2001:0db8:85a3:0000:ffff:ffff:ffff:ffff</strong></div>
+            <div class="spec-row"><span>Total IP Addresses:</span><strong class="mono" id="v6Total">18,446,744,073,709,551,616 (2^64)</strong></div>
+            <div class="spec-row"><span>Address Type:</span><strong id="v6Type">Documentation / Global Unicast</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="reference-tab" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>IPv4 Subnet Mask &amp; Host Capacity Reference</h3>
+              <p>Quick lookup chart for CIDR prefixes, subnet masks, and usable host limits</p>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>CIDR</th>
+                  <th>Subnet Mask</th>
+                  <th>Wildcard Mask</th>
+                  <th>Total Addresses</th>
+                  <th>Usable Hosts</th>
+                  <th>Classful Default</th>
+                </tr>
+              </thead>
+              <tbody id="referenceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <span>&copy; 2026 NetCalc Pro &mdash; Networking Major Capstone System</span>
+        <span>IPv4 VLSM &bull; IPv6 Prefix &bull; Packet Tracer Ready</span>
+      </footer>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
