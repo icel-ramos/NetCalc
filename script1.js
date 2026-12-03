@@ -83,7 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const opt = document.createElement("option");
     opt.value = c;
     opt.textContent = `/${c} — ${maskStr} (${usable.toLocaleString()} usable hosts)`;
-    if (c === 26) opt.selected = true;
+    if (c === 24) opt.selected = true;
     cidrSelect.appendChild(opt);
 
     if (c >= 8) {
@@ -125,7 +125,9 @@ document.addEventListener("DOMContentLoaded", () => {
     modeCidrBtn.classList.remove("active");
     hostsInputGroup.classList.remove("hidden");
     cidrInputGroup.classList.add("hidden");
-    calculateIPv4();
+    if (ipInput.value.trim() && hostsInput.value.trim()) {
+      calculateIPv4();
+    }
   });
 
   modeCidrBtn.addEventListener("click", () => {
@@ -134,7 +136,9 @@ document.addEventListener("DOMContentLoaded", () => {
     modeHostsBtn.classList.remove("active");
     cidrInputGroup.classList.remove("hidden");
     hostsInputGroup.classList.add("hidden");
-    calculateIPv4();
+    if (ipInput.value.trim()) {
+      calculateIPv4();
+    }
   });
 
   function hostsToCidr(neededHosts) {
@@ -176,21 +180,65 @@ document.addEventListener("DOMContentLoaded", () => {
   let latestPtText = "";
   let latestSummaryText = "";
 
+  function resetIpv4Display() {
+    latestPtText = "";
+    latestSummaryText = "";
+    ipErrorMsg.classList.add("hidden");
+
+    // Reset KPI Cards
+    document.getElementById("kpiHostBadge").textContent = "—";
+    document.getElementById("kpiUsableHosts").textContent = "—";
+    document.getElementById("kpiTotalHosts").textContent = "Enter an IP and host count to calculate";
+    document.getElementById("kpiCidrBadge").textContent = "—";
+    document.getElementById("kpiSubnetMask").textContent = "—";
+    document.getElementById("kpiWildcard").textContent = "Wildcard Mask: —";
+    document.getElementById("kpiClassBadge").textContent = "—";
+    document.getElementById("kpiNetworkAddr").textContent = "—";
+    document.getElementById("kpiBroadcastAddr").textContent = "Broadcast: —";
+    document.getElementById("kpiHostRange").textContent = "—";
+    document.getElementById("kpiTargetHostNote").textContent = "—";
+
+    // Reset Technical Specs Table
+    const specIds = [
+      "specIp", "specNetwork", "specRange", "specBroadcast",
+      "specTotalHosts", "specUsableHosts", "specMask", "specWildcard",
+      "specBinaryMask", "specClassType", "specCidr", "specShort",
+      "specBinaryId", "specIntegerId", "specHexId", "specArpa"
+    ];
+    specIds.forEach((id) => {
+      document.getElementById(id).textContent = "—";
+    });
+
+    // Reset Subnets Table & Packet Tracer Guide
+    document.getElementById("subnetsTableTitle").textContent = "Possible Subnets";
+    document.getElementById("subnetsTableBody").innerHTML = "";
+    document.getElementById("ptGuideContent").innerHTML =
+      "<div>Enter an IPv4 address and required hosts above to generate a Cisco Packet Tracer verification guide.</div>";
+  }
+
   function calculateIPv4() {
     const rawIp = ipInput.value.trim();
-    const ipInt = ipToInt(rawIp);
+    if (!rawIp) {
+      ipErrorMsg.classList.remove("hidden");
+      return;
+    }
 
+    const ipInt = ipToInt(rawIp);
     if (ipInt === null) {
       ipErrorMsg.classList.remove("hidden");
       return;
     }
     ipErrorMsg.classList.add("hidden");
 
-    let cidr = 26;
-    let neededHosts = parseInt(hostsInput.value, 10) || 50;
+    let cidr = 24;
+    const parsedHosts = parseInt(hostsInput.value, 10);
+    let neededHosts = isNaN(parsedHosts) ? 1 : parsedHosts;
 
     if (calcMode === "hosts") {
-      if (neededHosts < 1) neededHosts = 1;
+      if (isNaN(parsedHosts) || parsedHosts < 1) {
+        hostsInput.focus();
+        return;
+      }
       if (neededHosts > 16777214) neededHosts = 16777214;
       cidr = hostsToCidr(neededHosts);
       cidrSelect.value = cidr;
@@ -227,9 +275,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const binaryId = ipInt.toString(2).padStart(32, "0");
     const hexId = "0x" + ipInt.toString(16).padStart(8, "0");
-    const arpa = rawIp.split(".").reverse().join(".") + ".in-addr.arpa";
+        const arpa = rawIp.split(".").reverse().join(".") + ".in-addr.arpa";
 
-    // Target Nth host IP (e.g., 50th host)
+    // Target Nth host IP
     const targetHostOffset = calcMode === "hosts" ? Math.min(neededHosts, usableHosts) : Math.min(10, usableHosts);
     const targetHostIp = cidr >= 31 ? networkStr : intToIp((networkInt + targetHostOffset) >>> 0);
 
@@ -260,7 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("specUsableHosts").textContent = usableHosts.toLocaleString();
     document.getElementById("specMask").textContent = maskStr;
     document.getElementById("specWildcard").textContent = wildcardStr;
-        document.getElementById("specBinaryMask").textContent = binaryMask;
+    document.getElementById("specBinaryMask").textContent = binaryMask;
     document.getElementById("specClassType").textContent = `${ipClass} / ${ipType}`;
     document.getElementById("specCidr").textContent = `/${cidr}`;
     document.getElementById("specShort").textContent = `${networkStr} /${cidr}`;
@@ -345,23 +393,27 @@ document.addEventListener("DOMContentLoaded", () => {
     calculateIPv4();
   });
 
-  cidrSelect.addEventListener("change", calculateIPv4);
+  cidrSelect.addEventListener("change", () => {
+    if (ipInput.value.trim()) calculateIPv4();
+  });
 
   resetIpv4Btn.addEventListener("click", () => {
-    ipInput.value = "192.168.1.0";
-    hostsInput.value = "50";
-    cidrSelect.value = "26";
-    calculateIPv4();
+    ipInput.value = "";
+    hostsInput.value = "";
+    cidrSelect.value = "24";
+    resetIpv4Display();
   });
 
   // Copy Buttons
   document.getElementById("copyAllSpecsBtn").addEventListener("click", function () {
+    if (!latestSummaryText) return;
     navigator.clipboard.writeText(latestSummaryText);
     this.textContent = "Copied!";
     setTimeout(() => (this.textContent = "Copy Summary"), 1500);
   });
 
   document.getElementById("copyPtBtn").addEventListener("click", function () {
+    if (!latestPtText) return;
     navigator.clipboard.writeText(latestPtText);
     this.textContent = "Copied!";
     setTimeout(() => (this.textContent = "Copy Ping Test"), 1500);
@@ -455,7 +507,6 @@ document.addEventListener("DOMContentLoaded", () => {
     calculateIPv6();
   });
 
-  // Run Initial Calculations on Load
-  calculateIPv4();
-  calculateIPv6();
+  // Start with an empty IPv4 calculator and calculate IPv6
+  resetIpv4Display();
 });

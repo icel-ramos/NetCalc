@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NetCalc Pro — IPv4, Host VLSM & IPv6 Subnet Dashboard</title>
+  <title>NetCalc Pro</title>
   <link rel="stylesheet" href="style1.css" />
   <link href="https://googleapis.com" rel="stylesheet">
 </head>
-<body>
 
+<body>
   <!-- Mobile Sidebar Overlay -->
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -88,11 +88,6 @@
         </button>
         <h1 id="pageTitle">IPv4 &amp; Host Subnet Calculator</h1>
       </div>
-
-      <div class="topbar-right">
-        <span class="status-pill online">
-        </span>
-      </div>
     </header>
 
     <!-- Main Content Area -->
@@ -119,13 +114,13 @@
           <form id="ipv4Form" class="calc-form">
             <div class="form-group">
               <label for="ipInput">IPv4 Address</label>
-              <input type="text" id="ipInput" value="192.168.1.0" placeholder="e.g. 192.168.1.0" required />
+              <input type="text" id="ipInput" placeholder="e.g. 192.168.1.0" required />
             </div>
 
             <!-- Host Count Input (Shown by default) -->
             <div class="form-group" id="hostsInputGroup">
               <label for="hostsInput">Required Usable Hosts</label>
-              <input type="number" id="hostsInput" value="50" min="1" max="16777214" placeholder="e.g. 50" />
+              <input type="number" id="hostsInput" min="1" max="16777214" placeholder="e.g. 50" />
             </div>
 
             <!-- CIDR Dropdown (Hidden by default) -->
@@ -266,14 +261,12 @@
           <form id="ipv6Form" class="calc-form">
             <div class="form-group">
               <label for="ipv6Input">IPv6 Address</label>
-              <input type="text" id="ipv6Input" value="2001:db8:85a3::8a2e:370:7334" placeholder="e.g. 2001:db8:85a3::8a2e:370:7334" required />
+              <input type="text" id="ipv6Input" placeholder="e.g. 2001:db8:85a3::8a2e:370:7334" required />
             </div>
-
             <div class="form-group">
               <label for="ipv6PrefixSelect">Prefix Length</label>
               <select id="ipv6PrefixSelect"></select>
             </div>
-
             <div class="form-actions">
               <button type="submit" class="btn-primary">Calculate IPv6</button>
             </div>
@@ -290,15 +283,14 @@
           </div>
 
           <div class="specs-grid">
-            <div class="spec-row"><span>Input IPv6 Address:</span><strong class="mono" id="v6InputDisplay">2001:db8:85a3::8a2e:370:7334</strong></div>
-            <div class="spec-row"><span>Expanded Address:</span><strong class="mono small-mono" id="v6Expanded">2001:0db8:85a3:0000:0000:8a2e:0370:7334</strong></div>
-            <div class="spec-row"><span>Network Prefix:</span><strong class="mono text-blue" id="v6Network">2001:0db8:85a3:0000::/64</strong></div>
-            <div class="spec-row"><span>Prefix Length:</span><strong class="mono" id="v6PrefixDisplay">/64</strong></div>
-            <div class="spec-row"><span>Address Range Start:</span><strong class="mono small-mono" id="v6Start">2001:0db8:85a3:0000:0000:0000:0000:0000</strong></div>
-            <div class="spec-row"><span>Address Range End:</span><strong class="mono small-mono" id="v6End">2001:0db8:85a3:0000:ffff:ffff:ffff:ffff</strong></div>
-            <div class="spec-row"><span>Total IP Addresses:</span><strong class="mono" id="v6Total">18,446,744,073,709,551,616 (2^64)</strong></div>
-            <div class="spec-row"><span>Address Type:</span><strong id="v6Type">Documentation / Global Unicast</strong></div>
-          </div>
+            <div class="spec-row"><span>Input IPv6 Address:</span><strong class="mono" id="v6InputDisplay">—</strong></div>
+            <div class="spec-row"><span>Expanded Address:</span><strong class="mono small-mono" id="v6Expanded">—</strong></div>
+            <div class="spec-row"><span>Network Prefix:</span><strong class="mono text-blue" id="v6Network">—</strong></div>
+            <div class="spec-row"><span>Prefix Length:</span><strong class="mono" id="v6PrefixDisplay">—</strong></div>
+            <div class="spec-row"><span>Address Range Start:</span><strong class="mono small-mono" id="v6Start">—</strong></div>
+            <div class="spec-row"><span>Address Range End:</span><strong class="mono small-mono" id="v6End">—</strong></div>
+            <div class="spec-row"><span>Total IP Addresses:</span><strong class="mono" id="v6Total">—</strong></div>
+            <div class="spec-row"><span>Address Type:</span><strong id="v6Type">—</strong></div>
         </div>
       </section>
 
@@ -330,7 +322,7 @@
       </section>
 
       <footer class="app-footer">
-        <span>&copy; 2026 NetCalc Pro &mdash; Networking Major Capstone System</span>
+        <span>&copy; 2026 NetCalc Pro</span>
         <span>IPv4 VLSM &bull; IPv6 Prefix &bull; Packet Tracer Ready</span>
       </footer>
 
